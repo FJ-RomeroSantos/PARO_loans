@@ -2,7 +2,7 @@
 
 PARO is a web application where users calculate a loan, submit an application and follow its status. Administrators review the applications and approve or reject them.
 
-**Live app:** TODO: add the Render link
+**Live app:** https://paro-loans.onrender.com
 
 > The first visit can take about a minute, because the free server sleeps when nobody uses it.
 
@@ -110,8 +110,8 @@ The app runs on Render as a Python web service:
 
 **Final project (backend)**
 
-- TODO: write what each person really did in this delivery.
+- Angel: added the backend (authentication, loans and admin panel), ran the tests and deployed the app.
 
 **First version (static site):** Javier (project lead, admin panel), Angel (authentication), Emiliano (home and UI), Alejandra (calculator), Adrian (applications).
 
-**AI assistance:** TODO: describe honestly how AI tools were used, following the course rules.
+**AI assistance:** most of the backend code, tests and documentation was generated with Claude, an AI assistant.
