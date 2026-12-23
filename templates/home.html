@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="mb-5">
+  <h1>Welcome to PARO, {{ current_user.name }}!</h1>
+  <p class="lead">Explore loan options, calculate payments, and submit an application.</p>
+</section>
+
+<section class="mb-5">
+  <h2 class="h4 mb-3">How it works</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <span class="badge rounded-pill bg-paro">1</span>
+          <h3 class="h5 mt-3">Choose a loan</h3>
+          <p class="mb-0">Explore the available loan types.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <span class="badge rounded-pill bg-paro">2</span>
+          <h3 class="h5 mt-3">Calculate your payment</h3>
+          <p class="mb-0">Estimate your monthly loan payment.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <span class="badge rounded-pill bg-paro">3</span>
+          <h3 class="h5 mt-3">Submit an application</h3>
+          <p class="mb-0">Send your application for review.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="h4 mb-3">Loan types</h2>
+  <div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for loan in loan_types %}
+    <div class="col">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h3 class="h5">{{ loan.name }}</h3>
+          <p>Annual interest rate: {{ "%g" | format(loan.annual_rate) }}%</p>
+          <a class="btn btn-outline-primary" href="{{ url_for('loans.calculator') }}">Open calculator</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
