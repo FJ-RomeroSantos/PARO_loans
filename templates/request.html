@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Loan Request{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Loan Request</h1>
+<p class="text-muted">Check your loan and fill in your details to apply.</p>
+
+<div class="row g-4">
+  <!-- Loan summary (calculated by the server) -->
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h2 class="h5 mb-3">Loan summary</h2>
+      <table class="table">
+        <tbody>
+          <tr><th>Loan type</th><td class="text-end">{{ loan_type.name }}</td></tr>
+          <tr><th>Amount</th><td class="text-end">{{ amount | money }}</td></tr>
+          <tr><th>Months</th><td class="text-end">{{ months }}</td></tr>
+          <tr><th>Annual rate</th><td class="text-end">{{ "%g" | format(loan_type.annual_rate) }}%</td></tr>
+          <tr><th>Monthly payment</th><td class="text-end fw-bold">{{ payment.monthly_payment | money }}</td></tr>
+          <tr><th>Total payment</th><td class="text-end">{{ payment.total_payment | money }}</td></tr>
+          <tr><th>Total interest</th><td class="text-end">{{ payment.total_interest | money }}</td></tr>
+        </tbody>
+      </table>
+      <a href="{{ url_for('loans.calculator') }}">Back to calculator</a>
+    </div>
+  </div>
+
+  <!-- Applicant form -->
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h2 class="h5 mb-3">Applicant details</h2>
+      <form method="post" action="{{ url_for('loans.request_loan') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="loan_type" value="{{ loan_type.id }}">
+        <input type="hidden" name="amount" value="{{ amount }}">
+        <input type="hidden" name="months" value="{{ months }}">
+
+        <div class="mb-3">
+          <label for="full_name" class="form-label">Full name</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" maxlength="100"
+                 value="{{ request.form.get('full_name', '') }}" autocomplete="name" required>
+        </div>
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" id="email" name="email" class="form-control" maxlength="120"
+                 value="{{ request.form.get('email', '') }}" autocomplete="email" required>
+        </div>
+        <div class="mb-3">
+          <label for="phone" class="form-label">Phone</label>
+          <input type="tel" id="phone" name="phone" class="form-control" maxlength="30"
+                 value="{{ request.form.get('phone', '') }}" autocomplete="tel" required>
+          <div class="form-text">At least 7 digits.</div>
+        </div>
+        <div class="mb-4">
+          <label for="monthly_income" class="form-label">Monthly income ($)</label>
+          <input type="number" id="monthly_income" name="monthly_income" class="form-control"
+                 min="0.01" step="0.01" value="{{ request.form.get('monthly_income', '') }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit application</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

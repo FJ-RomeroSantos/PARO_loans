@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My applications{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">My applications</h1>
+<p class="text-muted">Check the status of the loans you requested.</p>
+
+<div class="card p-4">
+  {% if applications %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Date</th><th>Loan type</th><th>Amount</th>
+          <th>Months</th><th>Monthly payment</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set badges = {"pending": "bg-warning text-dark", "approved": "bg-success", "rejected": "bg-danger"} %}
+        {% for item in applications %}
+        <tr>
+          <td>{{ item.id }}</td>
+          <td class="text-nowrap">{{ item.created_on }}</td>
+          <td>{{ item.loan_type.name }}</td>
+          <td>{{ item.amount | money }}</td>
+          <td>{{ item.months }}</td>
+          <td>{{ item.monthly_payment | money }}</td>
+          <td><span class="badge {{ badges[item.status] }}">{{ item.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mb-0">You have no applications yet. <a href="{{ url_for('loans.calculator') }}">Calculate a loan</a> to start.</p>
+  {% endif %}
+</div>
+{% endblock %}
