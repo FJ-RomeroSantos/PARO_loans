@@ -1,120 +1,117 @@
 # PARO – Loan Calculator & Application System
 
-PARO is a simple web application that lets users calculate a loan, submit a loan application, and lets administrators review and approve or reject those applications.
+PARO is a web application where users calculate a loan, submit an application and follow its status. Administrators review the applications and approve or reject them.
 
-## Features
+**Live app:** TODO: add the Render link
 
-- Login and registration (new accounts are always regular users)
-- Home page with sidebar navigation
-- Loan calculator (monthly payment, total payment, total interest)
-- Application form with loan summary
-- Admin panel: list of applications with Approve / Reject actions
+> The first visit can take about a minute, because the free server sleeps when nobody uses it.
 
-## Tech Stack
+## Tech stack
 
-- HTML5, CSS3, JavaScript (vanilla)
-- Bootstrap 5 (CDN)
-- JSON for users and loan data, `localStorage` for new users and applications
-- GitHub Pages for hosting
+- **Backend:** Python, Flask, Flask-Login, Flask-WTF (CSRF protection)
+- **Database:** SQLite with Flask-SQLAlchemy
+- **Frontend:** Jinja templates, Bootstrap 5, a small JavaScript file for the calculator preview
+- **Tests:** pytest
+- **Deployment:** Render with Gunicorn
 
-## Demo Accounts
+The app is a monolith: Flask serves the pages with Jinja templates, so there is no separate frontend.
+
+## How to run it
+
+You need Python 3.10 or newer.
+
+```bash
+git clone https://github.com/FJ-RomeroSantos/PARO_loans.git
+cd PARO_loans
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open http://127.0.0.1:5001. The database (`instance/paro.db`), the demo accounts and the loan types are created automatically the first time.
+
+### Demo accounts
 
 | Role  | Username | Password |
 |-------|----------|----------|
 | Admin | admin    | admin123 |
 | User  | user     | user123  |
 
-## Project Structure
+These accounts are public and exist only for the demo.
+
+### Run the tests
+
+```bash
+python -m pytest
+```
+
+The tests cover registration, login, the loan formula, the validation of applications and the admin permissions. They use a temporary database, so they never touch your local data.
+
+## Improvements over the first version
+
+The first version was a static site that kept its data in the browser. These are the limitations we fixed:
+
+| # | Before | Now |
+|---|--------|-----|
+| 1 | Passwords were stored in plain text in a public JSON file and in the browser | Only a password hash is stored in the database |
+| 2 | Users and applications lived in each browser's `localStorage`, so the admin could not see applications made on another computer | Everything is stored in one shared SQLite database |
+| 3 | The admin role was saved in the browser, where anyone could change it | The server checks the role on every admin request and answers 403 to other users |
+| 4 | The calculator was open without logging in | All pages except login and registration require a session |
+| 5 | The payment was calculated only in the browser, so it could be altered | The server validates the limits and calculates the payment again before saving |
+| 6 | Applicants could not see what happened with their application | The new "My applications" page shows the status |
+
+## Project structure
 
 ```
-index.html        Login
-register.html    Sign up
-home.html        Presentation page + sidebar
-calculator.html  Loan calculator
-request.html     Application summary + applicant form
-admin.html       Admin panel (admins only)
-css/             Custom styles on top of Bootstrap
-js/              Page logic
-data/            users.json, loan-types.json
-docs/            Style guide, personas, journey map, report
+app.py          Creates the Flask app and the demo data
+extensions.py   Database, login manager and CSRF protection
+models.py       Tables: User, LoanType, Application
+decorators.py   admin_required, which protects the admin pages
+auth.py         Login, registration, logout and home
+loans.py        Calculator, application form and "My applications"
+admin.py        Admin panel
+templates/      HTML pages (Jinja)
+static/         CSS and JavaScript
+data/           Loan types used to fill the database
+tests/          pytest tests
+docs/, report/  Style guide, personas, journey map and report of the first version
 ```
+
+## Routes
+
+| Method | URL | Access | Purpose |
+|--------|-----|--------|---------|
+| GET, POST | `/` | Public | Login |
+| GET, POST | `/register` | Public | Create an account (always a regular user) |
+| POST | `/logout` | Logged in | Log out |
+| GET | `/home` | Logged in | Home page |
+| GET | `/calculator` | Logged in | Loan calculator |
+| GET, POST | `/request` | Logged in | Review the loan and apply |
+| GET | `/my-applications` | Logged in | Status of your own applications |
+| GET | `/admin` | Admin | List and filter applications |
+| POST | `/admin/<id>/status` | Admin | Approve or reject |
+
+## Deployment
+
+The app runs on Render as a Python web service:
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `gunicorn --workers 1 "app:create_app()"`
+- **Environment variable:** `SECRET_KEY`, a long random value
+
+## Known limitations
+
+- On Render's free plan the SQLite file is deleted when the service restarts, redeploys or sleeps after 15 minutes without visits. The demo accounts and loan types are created again, but new users and applications are lost. A hosted PostgreSQL database would fix this.
+- There are no email notifications or password recovery.
+- Rates and data are fictional.
 
 ## Team
 
-| Member    | Role                          | Main deliverable                          |
-|-----------|-------------------------------|-------------------------------------------|
-| Javier    | Project Leader                | Repo, board, docs, personas, journey map, report |
-| Angel     | Authentication                | Login, registration, `auth.js`, users JSON |
-| Emiliano  | Home & UI                     | Home page with sidebar, visual consistency |
-| Alejandra | Calculator                    | Loan calculator page and logic            |
-| Adrian    | Applications & Admin          | Request page and admin panel              |
+**Final project (backend)**
 
-## Timeline
+- TODO: write what each person really did in this delivery.
 
-```mermaid
-gantt
-    title PARO Project Timeline
-    dateFormat YYYY-MM-DD
-    axisFormat %a %d
+**First version (static site):** Javier (project lead, admin panel), Angel (authentication), Emiliano (home and UI), Alejandra (calculator), Adrian (applications).
 
-    section Management
-    Repo, board, style guide      :done, m1, 2026-11-26, 1d
-    Personas and journey map      :m2, 2026-11-26, 1d
-    Integration and testing       :m3, 2026-11-27, 1d
-    Final report                  :m4, 2026-11-27, 1d
-
-    section Development
-    Login and registration        :d1, 2026-11-26, 1d
-    Home page and sidebar         :d2, 2026-11-26, 1d
-    Loan calculator               :d3, 2026-11-26, 1d
-    Request page and admin panel  :d4, 2026-11-26, 2d
-
-    section Delivery
-    Final delivery (6:30 PM)      :milestone, 2026-11-27, 0d
-```
-
-## Workflow
-
-1. Take your Issue from the board and move it to **In progress**.
-2. Create your own branch: `feature/<page>-<name>` (e.g. `feature/calculator-alejandra`).
-3. Work in small steps and **commit after each step** (research notes, first version, improved version).
-4. Tick the checklist items in your Issue as you finish them.
-5. Open a Pull Request to `main`. Javier reviews and merges.
-
-
-## Data Contract (everyone must follow this)
-
-| Key / File | Where | Content |
-|---|---|---|
-| `data/users.json` | file | `{ "users": [ { "username", "password", "role", "name" } ] }` |
-| `paro_users` | localStorage | New users created in registration (role always `"user"`) |
-| `paro_session` | localStorage | `{ "username", "name", "role" }` of the logged-in user |
-| `paro_draft` | sessionStorage | Loan chosen in calculator, read by `request.html` |
-| `paro_requests` | localStorage | Array of applications (see below) |
-
-Application object:
-
-```json
-{
-  "id": 1732650000000,
-  "date": "2026-11-26",
-  "username": "user",
-  "applicant": { "fullName": "", "email": "", "phone": "", "monthlyIncome": 0 },
-  "loan": { "type": "Personal", "amount": 5000, "months": 24, "annualRate": 12,
-            "monthlyPayment": 235.37, "totalPayment": 5648.88, "totalInterest": 648.88 },
-  "status": "pending"
-}
-```
-
-`status` is one of: `pending`, `approved`, `rejected`.
-
-## Shared functions in `js/auth.js`
-
-`getSession()`, `requireLogin()`, `requireAdmin()`, `logout()`. Include it in every protected page with `<script src="js/auth.js"></script>`.
-
-## Documentation
-
-- [Style Guide](docs/style-guide.md)
-- [User Personas](docs/personas.md)
-- [Journey Map](docs/journey-map.md)
-
+**AI assistance:** TODO: describe honestly how AI tools were used, following the course rules.

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Admin Panel</h1>
+<p class="text-muted">Review loan applications and approve or reject them.</p>
+
+<div class="card p-4">
+  <div class="btn-group mb-3" role="group" aria-label="Filter by status">
+    {% for name in filters %}
+    <a class="btn {{ 'btn-primary' if name == current_filter else 'btn-outline-primary' }}"
+       href="{{ url_for('admin.panel', status=name) }}">{{ name | capitalize }}</a>
+    {% endfor %}
+  </div>
+
+  {% if applications %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Date</th><th>Applicant</th><th>Income</th><th>Loan type</th>
+          <th>Amount</th><th>Months</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set badges = {"pending": "bg-warning text-dark", "approved": "bg-success", "rejected": "bg-danger"} %}
+        {% for item in applications %}
+        <tr>
+          <td>{{ item.id }}</td>
+          <td class="text-nowrap">{{ item.created_on }}</td>
+          <td>{{ item.full_name }}<br><small class="text-muted">{{ item.email }}</small></td>
+          <td>{{ item.monthly_income | money }}</td>
+          <td>{{ item.loan_type.name }}</td>
+          <td>{{ item.amount | money }}</td>
+          <td>{{ item.months }}</td>
+          <td><span class="badge {{ badges[item.status] }}">{{ item.status }}</span></td>
+          <td>
+            <form class="d-flex gap-2" method="post"
+                  action="{{ url_for('admin.update_status', application_id=item.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-success btn-sm" name="status" value="approved">Approve</button>
+              <button class="btn btn-danger btn-sm" name="status" value="rejected">Reject</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-info mb-0">There are no applications to show.</div>
+  {% endif %}
+</div>
+{% endblock %}
